@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>반짝반짝 나의 재능 찾기 - 다중지능검사</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js (방사형 차트 시각화용) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2canvas (결과 화면 이미지 저장용) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Google Fonts: Jua(제목용 귀여운 폰트) & Noto Sans KR(본문용 깔끔한 폰트) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'title': ['"Jua"', 'sans-serif'],
+                        'sans': ['"Noto Sans KR"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            yellow: '#FFD93D',
+                            orange: '#FF8400',
+                            blue: '#4D96FF',
+                            green: '#6BCB77',
+                            purple: '#9B5DE5',
+                            pink: '#F15BB5',
+                            bg: '#F4F7FE'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F4F7FE;
+            background-image: radial-gradient(#DCE4F7 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+        /* 인쇄 시 불필요한 버튼 숨김 처리 */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+            }
+            #result-capture-area {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+            .print-break-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+        /* 부드러운 전환 애니메이션 */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 min-h-screen flex flex-col justify-between selection:bg-brand-yellow selection:text-gray-900">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-indigo-100 sticky top-0 z-30 no-print">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">✨</span>
+                <h1 class="font-title text-xl sm:text-2xl text-indigo-600 tracking-wide">반짝반짝 나의 재능 찾기</h1>
+            </div>
+            <div id="header-student-info" class="hidden text-sm font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200">
+                <!-- 학생 정보 표시 영역 -->
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-10">
+
+        <!-- =====================================================================
+             1. 시작 화면 (Start Screen)
+        ===================================================================== -->
+        <section id="start-screen" class="fade-in bg-white rounded-3xl shadow-xl border-2 border-indigo-100 p-6 sm:p-10 text-center max-w-2xl mx-auto">
+            <div class="inline-block bg-yellow-100 text-yellow-800 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-4">
+                초등학교 5학년 진로 탐색 활동
+            </div>
+            <h2 class="font-title text-3xl sm:text-5xl text-gray-900 mb-4 leading-tight">
+                나는 어떤 <span class="text-brand-blue">특별한 재능</span>을<br>가지고 있을까?
+            </h2>
+            <p class="text-gray-600 text-base sm:text-lg mb-8 leading-relaxed">
+                사람마다 잘하고 좋아하는 것이 모두 달라요.<br>
+                총 <strong class="text-indigo-600">56개의 질문</strong>에 솔직하게 답하면서 나의 숨겨진 보물을 찾아보아요!
+            </p>
+
+            <!-- 8가지 지능 아이콘 미리보기 -->
+            <div class="grid grid-cols-4 gap-2 sm:gap-3 mb-8 max-w-md mx-auto">
+                <div class="bg-red-50 p-2.5 rounded-2xl text-center"><div class="text-2xl mb-1">📚</div><div class="text-xs font-bold text-gray-700">언어</div></div>
+                <div class="bg-blue-50 p-2.5 rounded-2xl text-center"><div class="text-2xl mb-1">🔢</div><div class="text-xs font-bold text-gray-700">논리수학</div></div>
+                <div class="bg-purple-50 p-2.5 rounded-2xl text-center"><div class="text-2xl mb-1">🎨</div><div class="text-xs font-bold text-gray-700">공간</div></div>
+                <div class="bg-orange-50 p-2.5 rounded-2xl text-center"><div class="text-2xl mb-1">⚽</div><div class="text-xs font-bold text-gray-700">신체운동</div></div>
+                <div class="bg-pink-50 p-2.5 rounded-2xl text-center"><div class="text-2xl mb-1">🎵</div><div class="text-xs font-bold text-gray-700">음악</div></div>
+                <div class="bg-yellow-50 p-2.5 rounded-2xl text-center"><div class="text-2xl mb-1">🤝</div><div class="text-xs font-bold text-gray-700">대인관계</div></div>
+                <div class="bg-indigo-50 p-2.5 rounded-2xl text-center"><div class="text-2xl mb-1">🪞</div><div class="text-xs font-bold text-gray-700">자기성찰</div></div>
+                <div class="bg-green-50 p-2.5 rounded-2xl text-center"><div class="text-2xl mb-1">🌿</div><div class="text-xs font-bold text-gray-700">자연친화</div></div>
+            </div>
+
+            <!-- 학생 정보 입력 폼 -->
+            <div class="bg-gray-50 p-5 sm:p-6 rounded-2xl border border-gray-200 max-w-md mx-auto mb-6 text-left">
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <div>
+                        <label for="input-class" class="block text-xs font-bold text-gray-600 mb-1">학년 / 반</label>
+                        <input type="text" id="input-class" placeholder="예: 5학년 2반" 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white font-medium text-sm">
+                    </div>
+                    <div>
+                        <label for="input-number" class="block text-xs font-bold text-gray-600 mb-1">번호</label>
+                        <input type="number" id="input-number" placeholder="예: 15" 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white font-medium text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label for="input-name" class="block text-xs font-bold text-gray-600 mb-1">이름 <span class="text-red-500">*</span></label>
+                    <input type="text" id="input-name" placeholder="이름을 입력하세요" 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-blue bg-white font-medium text-sm">
+                </div>
+                <p id="start-error-msg" class="hidden text-red-500 text-xs font-bold mt-2">⚠️ 이름을 꼭 입력해 주세요!</p>
+            </div>
+
+            <button onclick="startTest()" 
+                class="w-full max-w-md bg-brand-blue hover:bg-blue-600 active:scale-95 text-white font-title text-2xl py-4 px-8 rounded-2xl shadow-lg shadow-blue-200 transition-all cursor-pointer">
+                검사 시작하기 🚀
+            </button>
+        </section>
+
+        <!-- =====================================================================
+             2. 검사 진행 화면 (Quiz Screen)
+        ===================================================================== -->
+        <section id="quiz-screen" class="hidden fade-in max-w-3xl mx-auto">
+            <!-- 상단 진행률 표시 바 -->
+            <div class="bg-white rounded-2xl shadow-md border border-indigo-100 p-4 sm:p-5 mb-6 sticky top-16 z-20">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <span class="text-xs sm:text-sm font-bold text-indigo-600" id="page-indicator">1 / 8 페이지</span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-gray-600" id="progress-text">0 / 56 문항 완료 (0%)</span>
+                        <button type="button" onclick="jumpToFirstUnanswered()" 
+                            class="text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded-lg border border-indigo-200 transition cursor-pointer">
+                            🔍 미응답 문항 찾기
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3.5 overflow-hidden">
+                    <div id="progress-bar" class="bg-gradient-to-r from-brand-blue to-brand-purple h-3.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- 안내 문구 -->
+            <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-3.5 mb-6 flex items-center justify-between gap-3 text-sm text-yellow-900">
+                <div class="flex items-center gap-3">
+                    <span class="text-xl">💡</span>
+                    <p>맞고 틀리는 답은 없어요! 평소 나의 모습과 가장 가까운 버튼을 눌러주세요. (응답은 자동 저장됩니다)</p>
+                </div>
+                <button type="button" onclick="clearSavedProgress()" 
+                    class="flex-shrink-0 text-xs font-bold text-yellow-800 underline hover:text-red-600 cursor-pointer">
+                    응답 초기화
+                </button>
+            </div>
+
+            <!-- 문항 리스트 렌더링 컨테이너 (한 페이지에 7문항씩 표시) -->
+            <div id="questions-container" class="space-y-5 mb-8">
+                <!-- 자바스크립트로 문항 카드가 생성됩니다 -->
+            </div>
+
+            <!-- 이전 / 다음 버튼 영역 -->
+            <div class="flex items-center justify-between gap-4">
+                <button id="btn-prev" onclick="prevPage()" 
+                    class="px-6 py-3.5 rounded-2xl font-bold text-gray-600 bg-white border-2 border-gray-200 hover:bg-gray-50 active:scale-95 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                    ◀ 이전 페이지
+                </button>
+                <button id="btn-next" onclick="nextPage()" 
+                    class="flex-grow sm:flex-grow-0 px-8 py-3.5 rounded-2xl font-title text-xl text-white bg-brand-blue hover:bg-blue-600 shadow-md shadow-blue-200 active:scale-95 transition-all cursor-pointer">
+                    다음 페이지 ▶
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             3. 결과 화면 (Result Screen)
+        ===================================================================== -->
+        <section id="result-screen" class="hidden fade-in max-w-4xl mx-auto">
+            
+            <!-- 상단 액션 버튼 (이미지 저장 / 인쇄 / 다시하기) -->
+            <div class="flex flex-wrap justify-end gap-2.5 mb-4 no-print">
+                <button onclick="downloadResultImage()" 
+                    class="flex items-center gap-1.5 bg-brand-green hover:bg-green-600 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
+                    <span>📸</span> 결과 이미지 저장
+                </button>
+                <button onclick="window.print()" 
+                    class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow transition cursor-pointer">
+                    <span>🖨️</span> 학습지 인쇄하기
+                </button>
+                <button onclick="resetTest()" 
+                    class="flex items-center gap-1.5 bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 font-bold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer">
+                    <span>🔄</span> 처음부터 다시하기
+                </button>
+            </div>
+
+            <!-- 캡처 및 인쇄 대상 영역 시작 -->
+            <div id="result-capture-area" class="bg-white rounded-3xl shadow-xl border-2 border-indigo-100 p-6 sm:p-10">
+                
+                <!-- 결과지 타이틀 헤더 -->
+                <div class="text-center border-b-2 border-dashed border-gray-200 pb-6 mb-8">
+                    <div class="inline-block bg-indigo-100 text-indigo-700 font-bold text-xs px-3 py-1 rounded-full mb-2">
+                        다중지능검사 결과 보고서
+                    </div>
+                    <h2 class="font-title text-3xl sm:text-4xl text-gray-900 mb-2">
+                        <span id="result-student-name" class="text-brand-blue">홍길동</span> 학생의 반짝이는 재능 지도
+                    </h2>
+                    <p id="result-student-meta" class="text-sm text-gray-500 font-medium">5학년 0반 0번 | 검사일: 2026년 00월 00일</p>
+                </div>
+
+                <!-- 나의 강점 지능 TOP 3 강조 카드 -->
+                <div class="mb-10 print-break-avoid">
+                    <h3 class="font-title text-2xl text-gray-800 mb-4 flex items-center gap-2">
+                        <span>🏆</span> 나의 최고 강점 지능 TOP 3
+                    </h3>
+                    <div id="top3-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- 자바스크립트로 TOP 3 카드가 생성됩니다 -->
+                    </div>
+                </div>
+
+                <!-- 방사형 차트 & 영역별 점수 표 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-10 bg-slate-50 p-5 sm:p-7 rounded-3xl border border-slate-200 print-break-avoid">
+                    <div class="lg:col-span-7 flex flex-col items-center">
+                        <h4 class="font-title text-xl text-gray-800 mb-3">📊 8가지 지능 균형 그래프</h4>
+                        <div class="w-full max-w-[380px] aspect-square relative">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5">
+                        <h4 class="font-title text-xl text-gray-800 mb-3">📋 영역별 점수 한눈에 보기</h4>
+                        <div id="score-bars-container" class="space-y-2.5">
+                            <!-- 자바스크립트로 8개 영역 점수 막대가 생성됩니다 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 나와 닮은 국내·해외 롤모델 TOP 5 섹션 -->
+                <div class="mb-10 print-break-avoid">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="font-title text-2xl text-gray-800 flex items-center gap-2">
+                            <span>🌟</span> 나와 닮은 국내·해외 롤모델 TOP 5
+                        </h3>
+                        <span class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
+                            상위 강점 지능 맞춤 추천 (국내·해외 균형)
+                        </span>
+                    </div>
+                    <div id="role-models-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- 자바스크립트로 맞춤형 국내·해외 롤모델 5명 카드가 생성됩니다 -->
+                    </div>
+                </div>
+
+                <!-- 맞춤형 추천 진로 및 미래 직업 섹션 (강점 지능별 + 상위 2개 지능 융합 미래 직업) -->
+                <div class="mb-10 bg-gradient-to-br from-indigo-50/90 via-blue-50/70 to-purple-50/90 rounded-3xl p-5 sm:p-7 border-2 border-indigo-100 print-break-avoid">
+                    <h3 class="font-title text-2xl text-gray-800 mb-2 flex items-center gap-2">
+                        <span>🚀</span> 나의 재능을 살리는 추천 진로 &amp; 융합 미래 직업
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-600 mb-5">
+                        나의 상위 강점 지능을 빛낼 수 있는 대표 직업과 두 가지 강점이 만나 탄생하는 특별한 융합 미래 직업이에요!
+                    </p>
+                    <div id="career-recommendations-container" class="space-y-4">
+                        <!-- 자바스크립트로 강점 지능별 추천 직업 및 융합형 미래 직업 카드가 생성됩니다 -->
+                    </div>
+                </div>
+
+                <!-- 8가지 지능 전체 상세 설명 및 추천 진로 -->
+                <div class="print-break-avoid">
+                    <h3 class="font-title text-2xl text-gray-800 mb-4 flex items-center gap-2">
+                        <span>🧭</span> 8가지 지능별 특징과 어울리는 활동·직업
+                    </h3>
+                    <div id="all-descriptions-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 자바스크립트로 8개 지능 상세 카드가 생성됩니다 -->
+                    </div>
+                </div>
+
+                <!-- 학생 소감 작성란 (인쇄 후 학습지 활용용) -->
+                <div class="mt-8 pt-6 border-t-2 border-dashed border-gray-200">
+                    <h4 class="font-title text-lg text-gray-800 mb-2">✏️ 나의 다짐 및 느낀 점 (화면에서 직접 적거나 인쇄 후 적어보세요!)</h4>
+                    <textarea id="student-reflection" rows="3" oninput="saveProgress()"
+                        placeholder="검사 결과를 보고 새롭게 알게 된 나의 강점이나 앞으로 해보고 싶은 활동을 자유롭게 적어보세요."
+                        class="w-full border-2 border-gray-200 focus:border-indigo-400 focus:outline-none rounded-2xl bg-gray-50/50 p-3.5 text-sm text-gray-800 leading-relaxed resize-none"></textarea>
+                </div>
+
+            </div>
+            <!-- 캡처 및 인쇄 대상 영역 끝 -->
+        </section>
+
+    </main>
+
+    <!-- 선생님 미리보기용 빠른 자동 응답 플로팅 버튼 -->
+    <button type="button" onclick="autoFillForTeacher()" title="선생님 테스트용: 모든 문항 자동 응답 및 결과 보기"
+        class="fixed bottom-4 right-4 z-40 bg-gray-800/85 hover:bg-gray-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-full shadow-lg backdrop-blur-xs flex items-center gap-1.5 transition cursor-pointer no-print">
+        <span>⚡</span> 선생님 미리보기 (자동응답)
+    </button>
+
+    <!-- 커스텀 알림 모달 (alert 대체용) -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl transform transition-all">
+            <div id="modal-icon" class="text-4xl mb-3">📢</div>
+            <h3 id="modal-title" class="font-title text-2xl text-gray-900 mb-2">잠깐만요!</h3>
+            <p id="modal-message" class="text-gray-600 text-sm mb-6 leading-relaxed">아직 답하지 않은 문항이 있어요.</p>
+            <button onclick="closeModal()" class="w-full bg-brand-blue hover:bg-blue-600 text-white font-bold py-3 rounded-xl transition cursor-pointer">
+                확인했어요
+            </button>
+        </div>
+    </div>
+
+    <!-- 하단 푸터 -->
+    <footer class="text-center py-6 text-xs text-gray-400 no-print">
+        초등학교 5학년 진로 탐색을 위한 다중지능검사 웹 애플리케이션
+    </footer>
+
+    <!-- =========================================================================
+         [선생님 수정 영역] 
+         아래 스크립트의 'INTELLIGENCE_TYPES'와 'QUESTIONS' 배열을 수정하시면
+         선생님께서 가지고 계신 평가지와 학습지 문항으로 손쉽게 교체할 수 있습니다.
+    ========================================================================= -->
+    <script>
+        /**
+         * 1. 8가지 다중지능 영역 정보 설정
+         * - id: 문항 데이터와 연결되는 고유 키값 (수정하지 않는 것을 권장합니다)
+         * - name: 화면에 표시될 지능 이름
+         * - icon: 지능을 대표하는 이모지
+         * - color: 차트 및 카드 강조 색상 (HEX 코드)
+         * - bgClass: 카드 배경색 (Tailwind CSS 클래스)
+         * - summary: 초등학생 눈높이에 맞춘 지능 핵심 설명
+         * - activities: 추천 활동 및 학습 방법
+         * - careers: 관련된 미래 직업 예시
+         */
+        const INTELLIGENCE_TYPES = {
+            linguistic: {
+                id: 'linguistic',
+                name: '언어 지능',
+                icon: '📚',
+                color: '#EF4444',
+                bgClass: 'bg-red-50 border-red-200',
+                summary: '말과 글을 자유자재로 다루고, 자신의 생각이나 느낌을 다른 사람에게 잘 표현하는 능력이에요.',
+                activities: '독서 토론하기, 일기나 동화 쓰기, 뉴스 발표하기, 끝말잇기 및 낱말 퀴즈',
+                careers: '작가, 기자, 아나운서, 변호사, 선생님, 성우, 유튜버(스토리텔러)'
+            },
+            logical: {
+                id: 'logical',
+                name: '논리수학 지능',
+                icon: '🔢',
+                color: '#3B82F6',
+                bgClass: 'bg-blue-50 border-blue-200',
+                summary: '숫자를 잘 다루고, 원인과 결과를 논리적으로 따지며 규칙이나 원리를 찾아내는 능력이에요.',
+                activities: '수학 퍼즐·스도쿠 풀기, 과학 실험하기, 코딩 및 블록 프로그래밍, 보드게임 전략 세우기',
+                careers: '과학자, 프로그래머(개발자), 데이터 분석가, 회계사, 건축공학자, 탐정'
+            },
+            spatial: {
+                id: 'spatial',
+                name: '공간 지능',
+                icon: '🎨',
+                color: '#A855F7',
+                bgClass: 'bg-purple-50 border-purple-200',
+                summary: '머릿속으로 그림이나 입체 모양을 생생하게 떠올리고, 색깔과 공간을 아름답게 꾸미는 능력이에요.',
+                activities: '그림 그리기, 레고·프라모델 조립, 마인드맵 그리기, 지도 보고 길 찾기, 사진 찍기',
+                careers: '웹툰 작가, 건축가, 패션·제품 디자이너, 영화감독, 게임 그래픽 디자이너, 파일럿'
+            },
+            bodily: {
+                id: 'bodily',
+                name: '신체운동 지능',
+                icon: '⚽',
+                color: '#F97316',
+                bgClass: 'bg-orange-50 border-orange-200',
+                summary: '몸을 균형 있게 움직이고, 손재주가 뛰어나며 스포츠나 만들기를 통해 생각을 표현하는 능력이에요.',
+                activities: '구기 스포츠(축구·피구 등), 춤추기, 연극 놀이, 종이접기·점토 만들기, 요리하기',
+                careers: '운동선수, 댄서(안무가), 배우, 요리사(셰프), 외과의사, 소방관, 공예가'
+            },
+            musical: {
+                id: 'musical',
+                name: '음악 지능',
+                icon: '🎵',
+                color: '#EC4899',
+                bgClass: 'bg-pink-50 border-pink-200',
+                summary: '소리, 리듬, 멜로디에 민감하고 노래를 부르거나 악기를 연주하며 감정을 표현하는 능력이에요.',
+                activities: '악기 연주하기, 노래 부르기, 리듬에 맞춰 박수치기, 나만의 랩이나 동요 가사 바꾸기',
+                careers: '가수, 작곡가, 악기 연주가, 음향 엔지니어, 뮤지컬 배우, 음악 치료사'
+            },
+            interpersonal: {
+                id: 'interpersonal',
+                name: '대인관계 지능',
+                icon: '🤝',
+                color: '#EAB308',
+                bgClass: 'bg-yellow-50 border-yellow-200',
+                summary: '다른 사람의 기분과 마음을 잘 이해하고, 친구들과 사이좋게 어울리며 협동을 이끄는 능력이에요.',
+                activities: '모둠 활동 리더 맡기, 친구 고민 들어주기, 봉사활동 참여하기, 학급 회의 진행하기',
+                careers: '상담가, 외교관, 사회복지사, 영업·마케팅 전문가, 행사 기획자, 정치가'
+            },
+            intrapersonal: {
+                id: 'intrapersonal',
+                name: '자기성찰 지능',
+                icon: '🪞',
+                color: '#6366F1',
+                bgClass: 'bg-indigo-50 border-indigo-200',
+                summary: '내가 무엇을 좋아하고 잘하는지 스스로 깊이 이해하며, 목표를 세워 실천하는 능력이에요.',
+                activities: '하루를 돌아보는 일기 쓰기, 나만의 버킷리스트 만들기, 조용히 명상·산책하기, 학습 계획표 짜기',
+                careers: '심리학자, 철학자, 작가, 연구원, 1인 기업가, 진로 상담 전문가'
+            },
+            naturalist: {
+                id: 'naturalist',
+                name: '자연친화 지능',
+                icon: '🌿',
+                color: '#22C55E',
+                bgClass: 'bg-green-50 border-green-200',
+                summary: '동물, 식물, 날씨, 우주 등 자연 현상에 호기심이 많고 생명을 소중히 돌보는 능력이에요.',
+                activities: '반려동물·식물 기르기, 곤충·별자리 관찰하기, 숲 체험 및 캠핑, 환경 보호 캠페인 참여',
+                careers: '수의사, 동물 사육사, 식물학자, 환경 운동가, 기상캐스터, 해양 생물학자'
+            }
+        };
+
+        /**
+         * 2. 검사 문항 데이터 배열 (총 56문항 = 8개 영역 × 각 7문항)
+         * - 선생님께서 가지고 계신 평가지·학습지 문항으로 바꾸실 때 'text' 부분만 수정하시면 됩니다!
+         * - 'type'은 위 INTELLIGENCE_TYPES의 id 중 하나와 일치해야 합니다.
+         *   (linguistic, logical, spatial, bodily, musical, interpersonal, intrapersonal, naturalist)
+         * - 학생들이 지능 영역을 미리 눈치채지 못하도록 페이지별로 8개 영역이 골고루 섞여 있습니다.
+         */
+        const QUESTIONS = [
+            // ==================== [1페이지: 1~7번] ====================
+            { id: 1,  type: 'linguistic',    text: '책이나 이야기를 읽는 것을 좋아하고, 새로운 낱말을 금방 기억한다.' },
+            { id: 2,  type: 'logical',       text: '수학 문제를 풀거나 숫자 규칙을 찾아내는 것이 재미있다.' },
+            { id: 3,  type: 'spatial',       text: '그림을 그리거나 만들기를 할 때 머릿속으로 모양이 잘 떠오른다.' },
+            { id: 4,  type: 'bodily',        text: '가만히 앉아 있는 것보다 몸을 움직이며 활동하는 것이 훨씬 좋다.' },
+            { id: 5,  type: 'musical',       text: '노래를 한두 번만 들어도 멜로디나 리듬을 쉽게 따라 부를 수 있다.' },
+            { id: 6,  type: 'interpersonal', text: '친구가 속상해하거나 기뻐할 때 그 마음을 금방 알아차린다.' },
+            { id: 7,  type: 'intrapersonal', text: '내가 무엇을 잘하고 무엇을 좋아하는지 스스로 잘 알고 있다.' },
+
+            // ==================== [2페이지: 8~14번] ====================
+            { id: 8,  type: 'naturalist',    text: '강아지, 고양이 같은 동물이나 꽃, 나무를 돌보는 것이 즐겁다.' },
+            { id: 9,  type: 'linguistic',    text: '글짓기나 일기 쓰기를 할 때 내 생각이나 느낌을 자세하게 잘 쓴다.' },
+            { id: 10, type: 'logical',       text: '어떤 일이 왜 일어났는지 원인과 결과를 따져보는 것을 좋아한다.' },
+            { id: 11, type: 'spatial',       text: '퍼즐 맞추기, 레고 조립, 종이접기 같은 입체 놀이를 잘한다.' },
+            { id: 12, type: 'bodily',        text: '달리기, 줄넘기, 공놀이 같은 체육 시간에 자신감이 넘친다.' },
+            { id: 13, type: 'musical',       text: '공부하거나 쉴 때 음악을 들으면 기분이 좋아지고 집중이 잘 된다.' },
+            { id: 14, type: 'interpersonal', text: '혼자 하는 것보다 친구들과 모둠을 이루어 함께 활동하는 것이 좋다.' },
+
+            // ==================== [3페이지: 15~21번] ====================
+            { id: 15, type: 'intrapersonal', text: '실수를 했을 때 왜 그랬는지 스스로 돌아보고 다음 계획을 세운다.' },
+            { id: 16, type: 'naturalist',    text: '날씨 변화, 구름 모양, 계절에 따라 달라지는 자연의 모습에 관심이 많다.' },
+            { id: 17, type: 'linguistic',    text: '친구들에게 재미있는 이야기나 겪었던 일을 실감 나게 잘 들려준다.' },
+            { id: 18, type: 'logical',       text: '과학 실험을 하거나 컴퓨터·기계가 작동하는 원리를 알아보는 것이 흥미롭다.' },
+            { id: 19, type: 'spatial',       text: '처음 가 본 길도 주변 건물이나 풍경을 기억해서 잘 찾아간다.' },
+            { id: 20, type: 'bodily',        text: '손재주가 좋아서 가위질, 찰흙 빚기, 작은 물건 조립을 꼼꼼하게 잘한다.' },
+            { id: 21, type: 'musical',       text: '악기를 연주하거나 젓가락·연필로 책상을 두드리며 박자를 맞출 때가 많다.' },
+
+            // ==================== [4페이지: 22~28번] ====================
+            { id: 22, type: 'interpersonal', text: '친구들 사이에 다툼이 생기면 중간에서 사이좋게 화해하도록 잘 도와준다.' },
+            { id: 23, type: 'intrapersonal', text: '남들이 다 좋아하더라도 내 생각과 다르면 내 소신대로 행동한다.' },
+            { id: 24, type: 'naturalist',    text: '곤충, 공룡, 우주, 바다 생물 등 자연과 관련된 책이나 영상을 즐겨 본다.' },
+            { id: 25, type: 'linguistic',    text: '끝말잇기, 수수께끼, 십자말풀이 같은 말놀이를 할 때 재미를 느낀다.' },
+            { id: 26, type: 'logical',       text: '물건을 크기나 종류별로 깔끔하게 분류하고 정리하는 것을 잘한다.' },
+            { id: 27, type: 'spatial',       text: '글씨만 가득한 책보다 그림, 사진, 도표가 많은 책을 볼 때 이해가 빠르다.' },
+            { id: 28, type: 'bodily',        text: '춤을 추거나 연극에서 표정과 몸짓으로 역할을 표현하는 것이 재미있다.' },
+
+            // ==================== [5페이지: 29~35번] ====================
+            { id: 29, type: 'musical',       text: '주변의 작은 소리(빗소리, 새소리, 발자국 소리 등)도 귀 기울여 잘 듣는다.' },
+            { id: 30, type: 'interpersonal', text: '새로운 친구와도 금방 친해지고, 다른 사람에게 친절하게 대하려고 노력한다.' },
+            { id: 31, type: 'intrapersonal', text: '혼자 조용히 생각할 시간이 필요하며, 나만의 목표를 세워 실천하는 편이다.' },
+            { id: 32, type: 'naturalist',    text: '쓰레기 분리배출을 잘하고, 자연환경을 보호해야 한다는 마음이 크다.' },
+            { id: 33, type: 'linguistic',    text: '발표 시간이나 토론 시간에 내 의견을 조리 있게 잘 말하는 편이다.' },
+            { id: 34, type: 'logical',       text: '체스, 바둑, 오목, 루미큐브처럼 전략을 세워 이기는 보드게임을 좋아한다.' },
+            { id: 35, type: 'spatial',       text: '공책 필기를 할 때 색펜으로 꾸미거나 그림·마인드맵으로 정리하는 것을 좋아한다.' },
+
+            // ==================== [6페이지: 36~42번] ====================
+            { id: 36, type: 'bodily',        text: '새로운 운동 기술이나 율동 동작을 보고 금방 따라 할 수 있다.' },
+            { id: 37, type: 'musical',       text: '노래 가사를 내 상황에 맞게 재미있게 바꾸어 부르는 것을 좋아한다.' },
+            { id: 38, type: 'interpersonal', text: '모둠 활동을 할 때 친구들의 의견을 잘 모으고 역할을 나누어 준다.' },
+            { id: 39, type: 'intrapersonal', text: '내가 지금 화가 났는지, 긴장했는지 내 기분의 변화를 정확히 알아차린다.' },
+            { id: 40, type: 'naturalist',    text: '숲이나 공원, 산, 바다처럼 자연이 있는 곳에 가면 마음이 편안하고 신난다.' },
+            { id: 41, type: 'linguistic',    text: '만화책이나 동화책을 읽고 나면 뒷이야기를 상상해 보는 것이 즐겁다.' },
+            { id: 42, type: 'logical',       text: '어림짐작으로 계산하기보다 정확한 숫자와 근거를 따져보는 편이다.' },
+
+            // ==================== [7페이지: 43~49번] ====================
+            { id: 43, type: 'spatial',       text: '지도나 안내도를 보고 현재 내 위치와 가야 할 방향을 쉽게 찾는다.' },
+            { id: 44, type: 'bodily',        text: '체험학습이나 야외 활동에서 직접 만져보고 경험하며 배울 때 기억에 오래 남는다.' },
+            { id: 45, type: 'musical',       text: '영화나 애니메이션을 볼 때 배경음악이 장면의 분위기와 잘 어울리는지 느낀다.' },
+            { id: 46, type: 'interpersonal', text: '어려움에 처한 친구나 동생을 보면 그냥 지나치지 않고 도와주려고 한다.' },
+            { id: 47, type: 'intrapersonal', text: '누가 시키지 않아도 내가 해야 할 숙제나 일을 스스로 챙겨서 한다.' },
+            { id: 48, type: 'naturalist',    text: '식물의 잎 모양이나 곤충의 생김새 등 비슷한 것들의 차이점을 잘 찾아낸다.' },
+            { id: 49, type: 'linguistic',    text: '어려운 설명도 쉬운 말로 바꾸어 친구에게 친절하게 설명해 줄 수 있다.' },
+
+            // ==================== [8페이지: 50~56번] ====================
+            { id: 50, type: 'logical',       text: '“왜 그럴까?”, “어떻게 작동할까?”라는 질문을 자주 하고 궁금증을 해결하려 한다.' },
+            { id: 51, type: 'spatial',       text: '내 책상이나 방을 예쁘고 보기 좋게 꾸미고 배치하는 것이 재미있다.' },
+            { id: 52, type: 'bodily',        text: '오래 앉아 있으면 몸이 근질근질해서 스트레칭을 하거나 움직여야 한다.' },
+            { id: 53, type: 'musical',       text: '여러 악기 소리 중에서 특정 악기 소리나 박자를 귀신같이 잘 찾아낸다.' },
+            { id: 54, type: 'interpersonal', text: '친구들이 고민을 털어놓을 때 끝까지 잘 들어주고 공감을 잘 해준다.' },
+            { id: 55, type: 'intrapersonal', text: '나의 장점과 단점을 솔직하게 인정하고, 단점을 고치려고 노력한다.' },
+            { id: 56, type: 'naturalist',    text: '멸종 위기 동물이나 기후 변화 같은 지구 환경 뉴스에 관심이 많다.' }
+        ];
+
+        // 5점 리커트 척도 선택지 설정
+        const LIKERT_OPTIONS = [
+            { score: 1, label: '전혀 그렇지 않다', emoji: '🙅‍♂️' },
+            { score: 2, label: '그렇지 않다',     emoji: '🤔' },
+            { score: 3, label: '보통이다',         emoji: '😐' },
+            { score: 4, label: '그렇다',           emoji: '🙂' },
+            { score: 5, label: '매우 그렇다',       emoji: '🤩' }
+        ];
+
+        /**
+         * 3. 8가지 지능별 국내·해외 대표 롤모델 데이터 풀
+         * - 각 지능 영역마다 국내 인물 2명, 해외 인물 2명씩 총 32명의 인물 데이터를 구축했습니다.
+         * - 학생의 상위 1~3위 강점 지능 점수 비율에 따라 국내(2~3명) + 해외(2~3명) = 총 5명이 자동 조합됩니다.
+         */
+        const ROLE_MODELS_POOL = {
+            linguistic: [
+                { region: '국내', name: '한강', job: '소설가 · 노벨문학상 수상자', types: ['linguistic', 'intrapersonal'], reason: '섬세하고 아름다운 우리말 문장으로 사람의 마음을 깊이 울리는 이야기를 들려주었어요.' },
+                { region: '국내', name: '세종대왕', job: '조선의 왕 · 훈민정음 창제자', types: ['linguistic', 'interpersonal'], reason: '백성을 사랑하는 마음으로 누구나 쉽게 배우고 쓸 수 있는 과학적인 글자 한글을 만들었어요.' },
+                { region: '해외', name: '조앤 K. 롤링', job: '동화·소설 작가 (해리포터)', types: ['linguistic', 'spatial'], reason: '끝없는 상상력과 생생한 글쓰기로 전 세계 어린이들이 책 읽는 즐거움에 빠지게 했어요.' },
+                { region: '해외', name: '말랄라 유사프자이', job: '연설가 · 인권 운동가', types: ['linguistic', 'interpersonal'], reason: '용기 있는 말과 글의 힘으로 모든 어린이가 학교에서 배울 권리를 전 세계에 알렸어요.' }
+            ],
+            logical: [
+                { region: '국내', name: '허준이', job: '수학자 · 필즈상 수상자', types: ['logical', 'intrapersonal'], reason: '끈기 있게 생각하고 새로운 관점으로 오래 풀리지 않던 수학 난제들을 멋지게 해결했어요.' },
+                { region: '국내', name: '장영실', job: '조선의 과학자 · 발명가', types: ['logical', 'spatial'], reason: '자연의 원리를 정확히 계산하고 탐구해 측우기, 자격루 같은 놀라운 과학 기구를 발명했어요.' },
+                { region: '해외', name: '알베르트 아인슈타인', job: '이론 물리학자', types: ['logical', 'spatial'], reason: '“왜 그럴까?”라는 호기심과 논리적인 사고로 우주의 비밀을 밝히는 새로운 물리학을 열었어요.' },
+                { region: '해외', name: '에이다 러브레이스', job: '세계 최초 컴퓨터 프로그래머', types: ['logical', 'linguistic'], reason: '수학적 규칙을 코드로 바꾸는 아이디어를 떠올려 오늘날 컴퓨터 코딩의 기초를 세웠어요.' }
+            ],
+            spatial: [
+                { region: '국내', name: '백남준', job: '미디어 아티스트 · 현대미술가', types: ['spatial', 'musical'], reason: '텔레비전과 예술을 결합한 독창적인 공간 작품으로 세계 미술의 새로운 역사를 썼어요.' },
+                { region: '국내', name: '유현준', job: '건축가 · 공간 디자이너', types: ['spatial', 'interpersonal'], reason: '사람들이 행복하게 어울리고 자연을 느낄 수 있는 따뜻하고 창의적인 건축 공간을 설계해요.' },
+                { region: '해외', name: '레오나르도 다빈치', job: '화가 · 발명가 · 건축가', types: ['spatial', 'logical'], reason: '뛰어난 관찰력과 입체적인 상상력으로 명화 모나리자부터 하늘을 나는 기계까지 그려냈어요.' },
+                { region: '해외', name: '미야자키 하야오', job: '애니메이션 영화감독', types: ['spatial', 'naturalist'], reason: '환상적인 배경과 생동감 넘치는 그림 세계를 창조해 전 세계 사람들에게 감동을 주었어요.' }
+            ],
+            bodily: [
+                { region: '국내', name: '김연아', job: '피겨스케이팅 올림픽 금메달리스트', types: ['bodily', 'musical'], reason: '수만 번의 연습으로 다진 완벽한 균형 감각과 아름다운 예술 표현으로 세계 최고가 되었어요.' },
+                { region: '국내', name: '손흥민', job: '축구선수 · 국가대표 주장', types: ['bodily', 'interpersonal'], reason: '빠른 스피드와 정확한 슈팅 능력, 그리고 팀을 이끄는 성실함으로 꿈을 이루어 냈어요.' },
+                { region: '해외', name: '시몬 바일스', job: '체조선수 · 올림픽 다관왕', types: ['bodily', 'intrapersonal'], reason: '자신의 한계에 끊임없이 도전하며 놀라운 신체 조절 능력으로 체조의 새 기술을 선보였어요.' },
+                { region: '해외', name: '찰리 채플린', job: '영화배우 · 신체 코미디 감독', types: ['bodily', 'interpersonal'], reason: '말 한마디 없이도 재치 있는 표정과 몸짓 연기만으로 전 세계 사람들에게 웃음과 감동을 주었어요.' }
+            ],
+            musical: [
+                { region: '국내', name: '조성진', job: '클래식 피아니스트', types: ['musical', 'intrapersonal'], reason: '섬세한 터치와 깊은 음악적 해석으로 피아노 선율 속에 아름다운 이야기를 담아 연주해요.' },
+                { region: '국내', name: '방탄소년단 (RM·슈가 등)', job: '가수 · 작곡가 · 프로듀서', types: ['musical', 'interpersonal'], reason: '자신들의 진솔한 이야기를 리듬과 멜로디에 담아 전 세계 청소년들에게 희망을 전했어요.' },
+                { region: '해외', name: '루트비히 판 베토벤', job: '클래식 작곡가 · 피아니스트', types: ['musical', 'intrapersonal'], reason: '청력을 잃어가는 큰 어려움 속에서도 머릿속 소리와 열정으로 불멸의 명곡을 작곡했어요.' },
+                { region: '해외', name: '히사이시 조', job: '영화음악 작곡가 · 지휘자', types: ['musical', 'spatial'], reason: '장면의 분위기를 단번에 살리는 맑고 서정적인 멜로디로 수많은 애니메이션에 생명을 불어넣었어요.' }
+            ],
+            interpersonal: [
+                { region: '국내', name: '유재석', job: '방송인 · MC', types: ['interpersonal', 'linguistic'], reason: '상대방의 이야기를 진심으로 경청하고 배려하는 진행으로 함께하는 모든 사람을 빛나게 해요.' },
+                { region: '국내', name: '이태석 신부', job: '의사 · 교육자 · 봉사자', types: ['interpersonal', 'musical'], reason: '아프리카 수단 톤즈 마을 아이들의 마음을 따뜻하게 보듬으며 학교와 병원을 세워 사랑을 나누었어요.' },
+                { region: '해외', name: '오프라 윈프리', job: '토크쇼 진행자 · 자선사업가', types: ['interpersonal', 'linguistic'], reason: '사람들의 아픔에 깊이 공감하고 따뜻한 대화로 용기를 북돋아 주는 세계적인 소통가예요.' },
+                { region: '해외', name: '넬슨 만델라', job: '평화운동가 · 전 남아공 대통령', types: ['interpersonal', 'intrapersonal'], reason: '갈등과 미움 대신 용서와 화합의 리더십으로 서로 다른 사람들이 함께 사는 평화를 이루었어요.' }
+            ],
+            intrapersonal: [
+                { region: '국내', name: '이순신', job: '조선의 명장 · 해군 지휘관', types: ['intrapersonal', 'logical'], reason: '매일 난중일기를 쓰며 스스로를 돌아보고, 어떤 위기에서도 흔들리지 않는 단단한 마음을 지켰어요.' },
+                { region: '국내', name: '오은영', job: '소아청소년정신과 의사 · 상담가', types: ['intrapersonal', 'interpersonal'], reason: '사람의 마음속 감정을 깊이 이해하고 스스로를 아끼며 성장할 수 있는 지혜를 알려주어요.' },
+                { region: '해외', name: '헬렌 켈러', job: '작가 · 사회운동가', types: ['intrapersonal', 'linguistic'], reason: '보이지 않고 들리지 않는 시련을 스스로 이겨내고 배움의 기쁨을 전 세계에 전했어요.' },
+                { region: '해외', name: '스티브 잡스', job: '혁신가 · 애플 공동창업자', types: ['intrapersonal', 'spatial'], reason: '남들의 시선보다 자신이 진짜 가치 있다고 믿는 직관과 철학을 끝까지 밀고 나가 세상을 바꿨어요.' }
+            ],
+            naturalist: [
+                { region: '국내', name: '최재천', job: '생태학자 · 동물행동학자', types: ['naturalist', 'linguistic'], reason: '개미와 까치 등 작은 생명의 신비를 연구하며 자연과 인간이 함께 살아가는 길을 알려주어요.' },
+                { region: '국내', name: '우장춘', job: '농학자 · 식물육종학자', types: ['naturalist', 'logical'], reason: '식물의 유전 원리를 끈기 있게 연구해 우리 땅에 맞는 씨앗을 개발하고 식량 문제를 해결했어요.' },
+                { region: '해외', name: '제인 구달', job: '침팬지 연구가 · 환경운동가', types: ['naturalist', 'interpersonal'], reason: '숲속에서 침팬지들과 친구가 되어 동물의 마음을 이해하고 지구 생태계 보호에 앞장섰어요.' },
+                { region: '해외', name: '찰스 다윈', job: '생물학자 · 자연탐험가', types: ['naturalist', 'logical'], reason: '전 세계의 다양한 동식물을 세심하게 관찰하고 기록해 생명이 환경에 적응하며 진화하는 원리를 밝혔어요.' }
+            ]
+        };
+
+        /**
+         * 4. 상위 2개 강점 지능 조합에 따른 융합형 미래 직업 데이터
+         * - 두 지능의 조합 키(알파벳 순 정렬)로 검색하며, 없는 경우 공통 생성 규칙으로 맞춤 추천합니다.
+         */
+        const FUSION_CAREERS = {
+            'linguistic+logical': { title: 'AI 프롬프트 엔지니어 · 과학 전문 기자', desc: '논리적인 분석력과 뛰어난 글솜씨로 인공지능과 대화하거나 어려운 과학 기술을 쉽게 설명해요.' },
+            'linguistic+spatial': { title: '웹툰·그림책 작가 · 광고 크리에이티브 디렉터', desc: '재미있는 이야기 구성 능력과 감각적인 그림 연출력을 결합해 사람들의 마음을 사로잡는 작품을 만들어요.' },
+            'linguistic+bodily': { title: '뮤지컬 배우 · 스포츠 캐스터 · 아나운서', desc: '생동감 넘치는 표현력과 정확한 전달력으로 무대와 경기장의 열기를 생생하게 전해요.' },
+            'linguistic+musical': { title: '작사가 · 싱어송라이터 · 오디오북 성우', desc: '아름다운 노랫말과 감미로운 목소리·리듬을 하나로 엮어 사람들의 감성을 울리는 콘텐츠를 만들어요.' },
+            'linguistic+interpersonal': { title: '국제 외교관 · 어린이 전문 상담가 · 방송 MC', desc: '사람의 마음을 읽는 공감 능력과 설득력 있는 말솜씨로 갈등을 풀고 사람들을 연결해요.' },
+            'linguistic+intrapersonal': { title: '베스트셀러 에세이 작가 · 철학자 · 진로 코치', desc: '자신의 내면을 깊이 성찰한 지혜를 따뜻한 글과 말로 풀어내어 다른 사람의 성장을 도와요.' },
+            'linguistic+naturalist': { title: '환경 다큐멘터리 작가 · 자연 생태 해설가', desc: '자연과 동식물에 대한 깊은 애정을 흥미진진한 이야기와 영상으로 담아 지구를 지키는 목소리를 내요.' },
+            'logical+spatial': { title: '게임 개발자 · 로봇 공학자 · 친환경 건축가', desc: '수학적 설계 능력과 입체 공간 감각을 결합해 가상 세계나 미래 도시의 놀라운 구조물을 창조해요.' },
+            'logical+bodily': { title: '스포츠 데이터 분석가 · 재활 의학 전문가', desc: '몸의 움직임과 운동 원리를 과학적으로 분석해 선수들의 기록을 높이고 건강을 지켜주어요.' },
+            'logical+musical': { title: '음향 공학 엔지니어 · AI 음악 작곡 개발자', desc: '소리의 주파수·규칙을 분석하는 논리력과 음악적 감각으로 새로운 악기와 사운드를 만들어 내요.' },
+            'logical+interpersonal': { title: '데이터 기반 사회혁신가 · IT 프로덕트 매니저', desc: '사람들이 겪는 불편함을 공감하고 논리적인 기술과 데이터로 편리한 서비스를 기획해요.' },
+            'logical+intrapersonal': { title: '인공지능 연구원 · 미래 전략 기획가', desc: '혼자 깊이 파고드는 집중력과 논리적 추론 능력으로 세상에 없던 새로운 기술과 원리를 연구해요.' },
+            'logical+naturalist': { title: '기후변화 예측 과학자 · 스마트팜 연구원', desc: '자연 현상의 데이터를 정밀하게 분석해 지구 환경을 보호하고 미래 식량 기술을 개발해요.' },
+            'spatial+bodily': { title: '무대·세트 디자이너 · 산업·제품 디자이너', desc: '머릿속의 멋진 디자인을 직접 손으로 정교하게 빚고 만들어 실제로 사용할 수 있는 작품으로 완성해요.' },
+            'spatial+musical': { title: '미디어 아트 공연 연출가 · 뮤직비디오 감독', desc: '화려한 시각 영상과 감각적인 음악 리듬을 조화시켜 관객을 몰입시키는 종합 예술 무대를 만들어요.' },
+            'spatial+interpersonal': { title: '커뮤니티 공간 디자이너 · 전시 기획자(큐레이터)', desc: '사람들이 함께 모여 즐겁게 소통할 수 있는 따뜻한 전시회와 문화 공간을 기획해요.' },
+            'spatial+intrapersonal': { title: '일러스트레이터 · 건축 예술가 · 브랜드 디자이너', desc: '자신만의 독창적인 세계관과 감성을 색채와 공간 디자인으로 깊이 있게 표현해요.' },
+            'spatial+naturalist': { title: '조경 건축가 · 생태 공원 디자이너 · 자연 사진작가', desc: '자연의 아름다움을 해치지 않으면서 사람과 동식물이 어우러지는 숲과 정원을 설계해요.' },
+            'bodily+musical': { title: '안무가 · 뮤지컬 퍼포머 · 리듬 스포츠 선수', desc: '음악의 박자와 선율을 온몸의 역동적이고 아름다운 움직임으로 완벽하게 표현해요.' },
+            'bodily+interpersonal': { title: '체육 교사 · 스포츠 팀 코치 · 놀이 치료사', desc: '함께 몸을 움직이고 땀 흘리는 즐거운 활동을 통해 친구들의 협동심과 자존감을 키워주어요.' },
+            'bodily+intrapersonal': { title: '요가·명상 지도자 · 국가대표 운동선수 · 장인 공예가', desc: '자신의 몸과 마음의 신호에 깊이 집중하며 꾸준한 자기 관리로 최고의 경지에 도전해요.' },
+            'bodily+naturalist': { title: '산악·해양 탐험가 · 야생동물 구조대원 · 유기농 농부', desc: '대자연 속에서 직접 몸으로 부딪히며 생명을 구조하고 건강한 먹거리를 가꾸어요.' },
+            'musical+interpersonal': { title: '음악 치료사 · 합창단·오케스트라 지휘자', desc: '서로 다른 악기와 목소리를 하나로 어우러지게 이끌며 음악으로 사람들의 마음을 치유해요.' },
+            'musical+intrapersonal': { title: '싱어송라이터 · 영화음악 작곡가', desc: '내면의 깊은 감정과 생각을 섬세한 멜로디로 작곡해 듣는 이들에게 잔잔한 울림을 주어요.' },
+            'musical+naturalist': { title: '자연의 소리 기록가(사운드스케이프) · 생태 음악가', desc: '바람 소리, 새소리, 파도 소리 등 자연이 들려주는 아름다운 소리를 채집해 음악으로 만들어요.' },
+            'interpersonal+intrapersonal': { title: '청소년 심리상담사 · 인사·조직문화 전문가 · 교육자', desc: '나와 타인의 마음을 모두 깊이 이해하는 힘으로 사람들이 자신의 재능을 찾도록 도와주어요.' },
+            'interpersonal+naturalist': { title: '동물 매개 치료사 · 글로벌 환경 캠페인 기획자', desc: '반려동물과 자연의 따뜻함을 통해 사람들의 마음을 치유하고 함께 지구를 지키는 활동을 이끌어요.' },
+            'intrapersonal+naturalist': { title: '생태 철학자 · 식물 세밀화가 · 자연 치유 연구가', desc: '자연 속에서 조용히 사색하고 생명을 세밀하게 관찰하며 인간과 자연의 조화를 연구해요.' }
+        };
+
+        // =========================================================================
+        // [애플리케이션 상태 및 핵심 로직]
+        // =========================================================================
+        const STORAGE_KEY = 'elementary_mi_test_56_v1';
+        let studentInfo = { className: '', number: '', name: '' };
+        let answers = {}; // { questionId: score(1~5) }
+        let currentPage = 0;
+        const ITEMS_PER_PAGE = 7; // 한 화면에 7문항씩 표시 (총 8페이지 = 56문항)
+        const totalPages = Math.ceil(QUESTIONS.length / ITEMS_PER_PAGE);
+        let radarChartInstance = null;
+
+        // 페이지 로드 시 저장된 응답 복원
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedProgress();
+        });
+
+        // 로컬 스토리지에 현재 상태 저장
+        function saveProgress() {
+            try {
+                const reflectionEl = document.getElementById('student-reflection');
+                const data = {
+                    studentInfo,
+                    answers,
+                    currentPage,
+                    reflection: reflectionEl ? reflectionEl.value : ''
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (e) {
+                console.warn('로컬 스토리지 저장 실패:', e);
+            }
+        }
+
+        // 로컬 스토리지에서 저장된 상태 불러오기
+        function loadSavedProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (saved && saved.studentInfo && saved.studentInfo.name) {
+                    studentInfo = saved.studentInfo;
+                    answers = saved.answers || {};
+                    currentPage = saved.currentPage || 0;
+
+                    document.getElementById('input-class').value = studentInfo.className || '';
+                    document.getElementById('input-number').value = (studentInfo.number || '').replace('번', '');
+                    document.getElementById('input-name').value = studentInfo.name || '';
+                    if (saved.reflection && document.getElementById('student-reflection')) {
+                        document.getElementById('student-reflection').value = saved.reflection;
+                    }
+
+                    // 이미 응답한 기록이 있으면 바로 검사 화면으로 복원
+                    if (Object.keys(answers).length > 0) {
+                        const headerInfo = document.getElementById('header-student-info');
+                        headerInfo.innerText = `${studentInfo.className} ${studentInfo.number} ${studentInfo.name}`.trim();
+                        headerInfo.classList.remove('hidden');
+
+                        document.getElementById('start-screen').classList.add('hidden');
+                        document.getElementById('quiz-screen').classList.remove('hidden');
+                        renderQuizPage();
+                    }
+                }
+            } catch (e) {
+                console.warn('저장된 데이터 불러오기 실패:', e);
+            }
+        }
+
+        // 응답 초기화 버튼 핸들러
+        function clearSavedProgress() {
+            answers = {};
+            currentPage = 0;
+            saveProgress();
+            renderQuizPage();
+            showModal('초기화 완료', '선택했던 모든 문항 응답이 깨끗하게 초기화되었어요.', '🧹');
+        }
+
+        // 미응답 문항으로 바로 이동하기
+        function jumpToFirstUnanswered() {
+            const firstUnanswered = QUESTIONS.find(q => !answers[q.id]);
+            if (!firstUnanswered) {
+                showModal('모두 완료했어요!', '56개 문항에 모두 응답했습니다. 마지막 페이지에서 [결과 확인하기]를 눌러주세요!', '🎉');
+                return;
+            }
+            const targetPage = Math.floor((firstUnanswered.id - 1) / ITEMS_PER_PAGE);
+            currentPage = targetPage;
+            renderQuizPage();
+
+            setTimeout(() => {
+                const targetCard = document.getElementById(`question-card-${firstUnanswered.id}`);
+                if (targetCard) {
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    targetCard.classList.add('ring-4', 'ring-amber-300');
+                    setTimeout(() => targetCard.classList.remove('ring-4', 'ring-amber-300'), 1600);
+                }
+            }, 100);
+        }
+
+        // 선생님 미리보기용 빠른 자동 응답 기능
+        function autoFillForTeacher() {
+            if (!studentInfo.name) {
+                const inputName = document.getElementById('input-name').value.trim();
+                const inputClass = document.getElementById('input-class').value.trim();
+                const inputNum = document.getElementById('input-number').value.trim();
+                studentInfo = {
+                    className: inputClass || '5학년 1반',
+                    number: inputNum ? `${inputNum}번` : '1번',
+                    name: inputName || '김하늘(미리보기)'
+                };
+            }
+
+            // 8개 영역별로 변별력이 나타나도록 샘플 점수 자동 부여 (1~5점)
+            const sampleWeights = {
+                linguistic: 5,
+                logical: 4,
+                spatial: 5,
+                bodily: 3,
+                musical: 4,
+                interpersonal: 5,
+                intrapersonal: 3,
+                naturalist: 2
+            };
+
+            QUESTIONS.forEach((q, idx) => {
+                const base = sampleWeights[q.type] || 3;
+                const variation = (idx % 3 === 0 && base > 1) ? -1 : 0;
+                answers[q.id] = Math.max(1, Math.min(5, base + variation));
+            });
+
+            const headerInfo = document.getElementById('header-student-info');
+            headerInfo.innerText = `${studentInfo.className} ${studentInfo.number} ${studentInfo.name}`.trim();
+            headerInfo.classList.remove('hidden');
+
+            document.getElementById('start-screen').classList.add('hidden');
+            saveProgress();
+            showResultScreen();
+        }
+
+        // 커스텀 알림 모달 열기/닫기
+        function showModal(title, message, icon = '📢') {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal-icon').innerText = icon;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 1. 검사 시작하기
+        function startTest() {
+            const classVal = document.getElementById('input-class').value.trim() || '초등학교 5학년';
+            const numVal = document.getElementById('input-number').value.trim();
+            const nameVal = document.getElementById('input-name').value.trim();
+            const errorMsg = document.getElementById('start-error-msg');
+
+            if (!nameVal) {
+                errorMsg.classList.remove('hidden');
+                document.getElementById('input-name').focus();
+                return;
+            }
+            errorMsg.classList.add('hidden');
+
+            studentInfo = {
+                className: classVal,
+                number: numVal ? `${numVal}번` : '',
+                name: nameVal
+            };
+
+            // 헤더에 학생 정보 표시
+            const headerInfo = document.getElementById('header-student-info');
+            headerInfo.innerText = `${studentInfo.className} ${studentInfo.number} ${studentInfo.name}`.trim();
+            headerInfo.classList.remove('hidden');
+
+            // 화면 전환
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            currentPage = 0;
+            saveProgress();
+            renderQuizPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 2. 검사 문항 페이지 렌더링
+        function renderQuizPage() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            const startIdx = currentPage * ITEMS_PER_PAGE;
+            const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, QUESTIONS.length);
+            const pageQuestions = QUESTIONS.slice(startIdx, endIdx);
+
+            pageQuestions.forEach((q) => {
+                const selectedScore = answers[q.id];
+
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-3xl shadow-md border-2 transition-all p-5 sm:p-6 ${
+                    selectedScore ? 'border-indigo-200' : 'border-gray-100'
+                }`;
+                card.id = `question-card-${q.id}`;
+
+                // 문항 번호 및 질문 텍스트
+                let html = `
+                    <div class="flex items-start gap-3 mb-5">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-title text-lg flex items-center justify-center">
+                            ${q.id}
+                        </span>
+                        <p class="font-bold text-gray-800 text-base sm:text-lg leading-snug pt-0.5">
+                            ${q.text}
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5 sm:gap-3">
+                `;
+
+                // 5점 척도 버튼 생성
+                LIKERT_OPTIONS.forEach((opt) => {
+                    const isSelected = selectedScore === opt.score;
+                    const btnStyle = isSelected
+                        ? 'bg-brand-blue text-white border-brand-blue shadow-md scale-[1.03]'
+                        : 'bg-gray-50 hover:bg-indigo-50 text-gray-700 border-gray-200';
+
+                    html += `
+                        <button type="button" onclick="selectAnswer(${q.id}, ${opt.score})"
+                            class="flex flex-col items-center justify-center p-2 sm:p-3 rounded-2xl border-2 transition-all cursor-pointer ${btnStyle}">
+                            <span class="text-xl sm:text-2xl mb-1">${opt.emoji}</span>
+                            <span class="text-[11px] sm:text-xs font-bold text-center leading-tight break-keep">
+                                ${opt.label}
+                            </span>
+                        </button>
+                    `;
+                });
+
+                html += `</div>`;
+                card.innerHTML = html;
+                container.appendChild(card);
+            });
+
+            updateProgressUI();
+        }
+
+        // 답변 선택 핸들러
+        function selectAnswer(questionId, score) {
+            answers[questionId] = score;
+            saveProgress();
+            renderQuizPage();
+        }
+
+        // 상단 진행률 및 페이지 버튼 UI 업데이트
+        function updateProgressUI() {
+            const answeredCount = Object.keys(answers).length;
+            const totalCount = QUESTIONS.length;
+            const percent = Math.round((answeredCount / totalCount) * 100);
+
+            document.getElementById('page-indicator').innerText = `${currentPage + 1} / ${totalPages} 페이지`;
+            document.getElementById('progress-text').innerText = `${answeredCount} / ${totalCount} 문항 완료 (${percent}%)`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            // 이전 버튼 상태
+            document.getElementById('btn-prev').disabled = currentPage === 0;
+
+            // 다음/결과보기 버튼 텍스트
+            const nextBtn = document.getElementById('btn-next');
+            if (currentPage === totalPages - 1) {
+                nextBtn.innerText = '결과 확인하기 🎉';
+                nextBtn.classList.remove('bg-brand-blue', 'hover:bg-blue-600');
+                nextBtn.classList.add('bg-brand-orange', 'hover:bg-orange-600');
+            } else {
+                nextBtn.innerText = '다음 페이지 ▶';
+                nextBtn.classList.remove('bg-brand-orange', 'hover:bg-orange-600');
+                nextBtn.classList.add('bg-brand-blue', 'hover:bg-blue-600');
+            }
+        }
+
+        // 이전 페이지 이동
+        function prevPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                renderQuizPage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // 다음 페이지 이동 또는 결과 계산
+        function nextPage() {
+            const startIdx = currentPage * ITEMS_PER_PAGE;
+            const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, QUESTIONS.length);
+            const pageQuestions = QUESTIONS.slice(startIdx, endIdx);
+
+            // 현재 페이지에서 빠뜨린 문항이 있는지 검사
+            const unanswered = pageQuestions.find(q => !answers[q.id]);
+            if (unanswered) {
+                showModal(
+                    '아직 답하지 않은 문항이 있어요!',
+                    `${unanswered.id}번 질문에 대한 나의 생각을 선택해 주세요.`,
+                    '🧐'
+                );
+                const targetCard = document.getElementById(`question-card-${unanswered.id}`);
+                if (targetCard) {
+                    targetCard.classList.add('ring-4', 'ring-red-300');
+                    setTimeout(() => targetCard.classList.remove('ring-4', 'ring-red-300'), 1500);
+                }
+                return;
+            }
+
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                renderQuizPage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResultScreen();
+            }
+        }
+
+        // 3. 결과 계산 및 결과 화면 렌더링
+        function showResultScreen() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // 학생 이름 및 날짜 세팅
+            document.getElementById('result-student-name').innerText = studentInfo.name;
+            const today = new Date();
+            const dateStr = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+            document.getElementById('result-student-meta').innerText = 
+                `${studentInfo.className} ${studentInfo.number} | 검사일: ${dateStr}`;
+            // 영역별 점수 집계 (각 영역 7문항 × 최대 5점 = 만점 35점)
+            const MAX_SCORE_PER_TYPE = 35;
+            const scoresMap = {};
+            Object.keys(INTELLIGENCE_TYPES).forEach(key => {
+                scoresMap[key] = 0;
+            });
+
+            QUESTIONS.forEach(q => {
+                const score = answers[q.id] || 0;
+                scoresMap[q.type] += score;
+            });
+
+            // 정렬된 배열 생성 (점수 높은 순)
+            const sortedResults = Object.keys(INTELLIGENCE_TYPES).map(key => ({
+                ...INTELLIGENCE_TYPES[key],
+                score: scoresMap[key],
+                maxScore: MAX_SCORE_PER_TYPE
+            })).sort((a, b) => b.score - a.score);
+
+            renderTop3Cards(sortedResults.slice(0, 3));
+            renderRadarChart(scoresMap, MAX_SCORE_PER_TYPE);
+            renderScoreBars(sortedResults);
+            renderRoleModels(sortedResults);
+            renderCareerRecommendations(sortedResults);
+            renderAllDescriptions(sortedResults);
+        }
+
+        // 맞춤형 국내·해외 롤모델 TOP 5 선정 및 렌더링
+        function renderRoleModels(sortedResults) {
+            const container = document.getElementById('role-models-container');
+            container.innerHTML = '';
+
+            // 상위 1~3위 강점 지능 추출
+            const top1 = sortedResults[0];
+            const top2 = sortedResults[1];
+            const top3 = sortedResults[2];
+
+            // 점수 비율을 반영한 슬롯 배분 (총 5명: 1순위에서 2~3명, 2순위에서 1~2명, 3순위에서 1명)
+            const totalTop3Score = (top1.score + top2.score + top3.score) || 1;
+            const top1Share = top1.score / totalTop3Score;
+            const slotOrder = top1Share >= 0.40
+                ? [top1.id, top1.id, top2.id, top3.id, top1.id] // 1위 강점이 특히 두드러질 때
+                : [top1.id, top2.id, top1.id, top2.id, top3.id]; // 1·2위 강점이 고르게 높을 때
+
+            const selectedModels = [];
+            const usedNames = new Set();
+            let domesticCount = 0;
+            let globalCount = 0;
+
+            // 국내 2~3명, 해외 2~3명이 균형 있게 섞이도록 선발
+            slotOrder.forEach((typeId) => {
+                const pool = ROLE_MODELS_POOL[typeId] || [];
+                // 현재 더 적은 쪽(국내 vs 해외)을 우선 선택하여 2:3 또는 3:2 균형 유지
+                const preferRegion = domesticCount <= globalCount ? '국내' : '해외';
+
+                let candidate = pool.find(m => m.region === preferRegion && !usedNames.has(m.name));
+                if (!candidate) {
+                    candidate = pool.find(m => !usedNames.has(m.name));
+                }
+
+                if (candidate) {
+                    usedNames.add(candidate.name);
+                    selectedModels.push({ ...candidate, primaryType: typeId });
+                    if (candidate.region === '국내') domesticCount++;
+                    else globalCount++;
+                }
+            });
+
+            // 5명 카드 생성
+            selectedModels.forEach((model, idx) => {
+                const isDomestic = model.region === '국내';
+                const regionBadgeClass = isDomestic
+                    ? 'bg-sky-100 text-sky-800 border-sky-200'
+                    : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                const regionIcon = isDomestic ? '🇰🇷 국내' : '🌍 해외';
+
+                const typeBadgesHtml = model.types.map(tKey => {
+                    const tInfo = INTELLIGENCE_TYPES[tKey];
+                    return `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
+                        ${tInfo.icon} ${tInfo.name}
+                    </span>`;
+                }).join('');
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-3xl p-5 border-2 border-amber-100 shadow-sm hover:shadow-md transition-all flex flex-col justify-between';
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full border ${regionBadgeClass}">
+                                ${regionIcon} 롤모델 #${idx + 1}
+                            </span>
+                            <div class="flex flex-wrap justify-end gap-1">
+                                ${typeBadgesHtml}
+                            </div>
+                        </div>
+                        <h4 class="font-title text-2xl text-gray-900 mb-0.5">${model.name}</h4>
+                        <p class="text-xs font-bold text-indigo-600 mb-3">${model.job}</p>
+                    </div>
+                    <div class="bg-amber-50/70 border border-amber-100 rounded-2xl p-3 text-xs text-gray-700 leading-relaxed">
+                        <span class="font-extrabold text-amber-800">💡 배울 점:</span> ${model.reason}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 맞춤형 추천 진로 및 융합 미래 직업 렌더링
+        function renderCareerRecommendations(sortedResults) {
+            const container = document.getElementById('career-recommendations-container');
+            container.innerHTML = '';
+
+            const top1 = sortedResults[0];
+            const top2 = sortedResults[1];
+            const top3 = sortedResults[2];
+
+            // 1. 상위 1·2위 강점 지능 결합 융합형 미래 직업 카드
+            const pairKey = [top1.id, top2.id].sort().join('+');
+            const fusion = FUSION_CAREERS[pairKey] || {
+                title: `${top1.name} × ${top2.name} 창의 융합 전문가`,
+                desc: `${top1.name}의 뛰어난 역량과 ${top2.name}의 감각을 함께 발휘하여 미래 사회의 새로운 문제를 해결하는 직업이에요.`
+            };
+
+            const fusionCard = document.createElement('div');
+            fusionCard.className = 'bg-white rounded-2xl p-5 border-2 border-indigo-300 shadow-sm';
+            fusionCard.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span class="bg-indigo-600 text-white text-xs font-extrabold px-3 py-1 rounded-full">
+                        ✨ 1위 + 2위 강점 융합 미래 직업
+                    </span>
+                    <span class="text-xs font-bold text-indigo-700">
+                        ${top1.icon} ${top1.name} + ${top2.icon} ${top2.name}
+                    </span>
+                </div>
+                <h4 class="font-title text-xl sm:text-2xl text-gray-900 mb-1.5">${fusion.title}</h4>
+                <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">${fusion.desc}</p>
+            `;
+            container.appendChild(fusionCard);
+
+            // 2. 상위 1~3위 강점 지능별 추천 직업 요약 그리드
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 md:grid-cols-3 gap-3';
+
+            [top1, top2, top3].forEach((item, idx) => {
+                const subCard = document.createElement('div');
+                subCard.className = 'bg-white/90 rounded-2xl p-4 border border-indigo-100';
+                subCard.innerHTML = `
+                    <div class="flex items-center gap-1.5 mb-1.5">
+                        <span class="text-xs font-extrabold text-indigo-600">${idx + 1}순위</span>
+                        <span class="text-base">${item.icon}</span>
+                        <h5 class="font-bold text-sm text-gray-900">${item.name} 직업군</h5>
+                    </div>
+                    <p class="text-xs text-gray-700 leading-relaxed mb-2">
+                        <strong class="text-gray-900">추천 직업:</strong> ${item.careers}
+                    </p>
+                    <p class="text-[11px] text-indigo-700 bg-indigo-50/80 rounded-xl p-2 leading-snug">
+                        <strong>추천 활동:</strong> ${item.activities}
+                    </p>
+                `;
+                grid.appendChild(subCard);
+            });
+
+            container.appendChild(grid);
+        }
+
+        // TOP 3 강점 카드 생성
+        function renderTop3Cards(top3) {
+            const container = document.getElementById('top3-container');
+            container.innerHTML = '';
+
+            const rankBadges = [
+                { medal: '🥇 1위 강점', badgeBg: 'bg-yellow-400 text-yellow-950' },
+                { medal: '🥈 2위 강점', badgeBg: 'bg-gray-200 text-gray-800' },
+                { medal: '🥉 3위 강점', badgeBg: 'bg-amber-600 text-white' }
+            ];
+
+            top3.forEach((item, idx) => {
+                const badge = rankBadges[idx];
+                const card = document.createElement('div');
+                card.className = `rounded-3xl p-5 border-2 shadow-sm flex flex-col justify-between ${item.bgClass}`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-extrabold px-3 py-1 rounded-full ${badge.badgeBg}">
+                                ${badge.medal}
+                            </span>
+                            <span class="font-title text-xl" style="color: ${item.color}">
+                                ${item.score}점 <span class="text-xs text-gray-400">/ ${item.maxScore}</span>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="text-3xl">${item.icon}</span>
+                            <h4 class="font-title text-2xl text-gray-900">${item.name}</h4>
+                        </div>
+                        <p class="text-xs sm:text-sm text-gray-700 leading-relaxed mb-3">
+                            ${item.summary}
+                        </p>
+                    </div>
+                    <div class="bg-white/80 rounded-xl p-2.5 text-xs text-gray-700">
+                        <strong class="text-indigo-700">추천 직업:</strong> ${item.careers}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 방사형 차트(Radar Chart) 그리기
+        function renderRadarChart(scoresMap, maxScore = 35) {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            if (radarChartInstance) {
+                radarChartInstance.destroy();
+            }
+
+            const orderedKeys = Object.keys(INTELLIGENCE_TYPES);
+            const labels = orderedKeys.map(k => `${INTELLIGENCE_TYPES[k].icon} ${INTELLIGENCE_TYPES[k].name}`);
+            const dataValues = orderedKeys.map(k => scoresMap[k]);
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `${studentInfo.name} 학생의 지능 점수`,
+                        data: dataValues,
+                        backgroundColor: 'rgba(77, 150, 255, 0.25)',
+                        borderColor: '#4D96FF',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#FF8400',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#FF8400',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: maxScore,
+                            ticks: {
+                                stepSize: 7,
+                                backdropColor: 'transparent',
+                                font: { size: 10 }
+                            },
+                            pointLabels: {
+                                font: {
+                                    family: "'Noto Sans KR', sans-serif",
+                                    size: 12,
+                                    weight: 'bold'
+                                },
+                                color: '#374151'
+                            },
+                            grid: {
+                                color: 'rgba(156, 163, 175, 0.3)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // 영역별 가로 막대 점수 바 생성
+        function renderScoreBars(sortedResults) {
+            const container = document.getElementById('score-bars-container');
+            container.innerHTML = '';
+
+            sortedResults.forEach(item => {
+                const percent = (item.score / item.maxScore) * 100;
+                const row = document.createElement('div');
+                row.innerHTML = `
+                    <div class="flex justify-between text-xs font-bold mb-1">
+                        <span>${item.icon} ${item.name}</span>
+                        <span style="color: ${item.color}">${item.score} / ${item.maxScore}점</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                        <div class="h-2.5 rounded-full transition-all duration-500" 
+                             style="width: ${percent}%; background-color: ${item.color};"></div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // 8가지 지능 전체 상세 설명 카드 생성
+        function renderAllDescriptions(sortedResults) {
+            const container = document.getElementById('all-descriptions-container');
+            container.innerHTML = '';
+
+            sortedResults.forEach((item, index) => {
+                const isTop3 = index < 3;
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-4 border transition-all ${
+                    isTop3 ? 'bg-white border-indigo-300 shadow-sm' : 'bg-gray-50/70 border-gray-200'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">${item.icon}</span>
+                            <h5 class="font-bold text-base text-gray-900">${item.name}</h5>
+                            ${isTop3 ? '<span class="text-[10px] font-bold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full">강점 TOP3</span>' : ''}
+                        </div>
+                        <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full text-white" style="background-color: ${item.color}">
+                            ${item.score}점
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-600 mb-2 leading-relaxed">${item.summary}</p>
+                    <div class="text-[11px] text-gray-700 space-y-1 bg-white p-2.5 rounded-xl border border-gray-100">
+                        <div><span class="font-bold text-gray-900">🎯 어울리는 활동:</span> ${item.activities}</div>
+                        <div><span class="font-bold text-gray-900">💼 관련 직업:</span> ${item.careers}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 결과 화면 이미지 저장 (PNG 다운로드)
+        function downloadResultImage() {
+            const target = document.getElementById('result-capture-area');
+            html2canvas(target, {
+                scale: 2, // 고화질 저장
+                backgroundColor: '#ffffff',
+                useCORS: true
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `다중지능검사결과_${studentInfo.name || '학생'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(err => {
+                console.error('이미지 저장 오류:', err);
+                showModal('저장 안내', '이미지 저장 중 문제가 발생했습니다. 상단의 [학습지 인쇄하기] 버튼을 이용해 보세요!', '😥');
+            });
+        }
+
+        // 검사 초기화 (처음부터 다시하기)
+        function resetTest() {
+            answers = {};
+            currentPage = 0;
+            if (document.getElementById('student-reflection')) {
+                document.getElementById('student-reflection').value = '';
+            }
+            localStorage.removeItem(STORAGE_KEY);
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('header-student-info').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
